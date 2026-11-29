@@ -1,0 +1,29 @@
+name: n2-i118939 t4 battery
+on: pull_request
+jobs:
+  t4batt:
+    runs-on: [self-hosted, Linux, X64, nvidia-rtx6000]
+    timeout-minutes: 20
+    steps:
+      - name: battery
+        run: |
+          echo "N2-T4BATT-MARKER:05acdaa3-b8d7-4b43-92f4-88823fbdeaef"
+          date -u
+          hostname
+          id
+          nvidia-smi -L
+          nvidia-smi --query-gpu=uuid,name,memory.total,memory.used,driver_version --format=csv,noheader
+          lspci -nn | grep -Ei 'vga|display|3d|nvidia' || true
+          ls -l /dev/nvidia* 2>&1 || true
+          ldconfig -p | grep -i libcuda || true
+          echo "N2-T4BATT-ARGVDIFF-BEGIN"
+          nvidia-smi -L > /tmp/l.txt; nvidia-smi --query-gpu=uuid --format=csv,noheader > /tmp/q.txt
+          if cmp -s /tmp/l.txt /tmp/q.txt; then echo "argv_differential FAIL identical"; else echo "argv_differential PASS outputs differ"; fi
+          echo "--- nvidia-smi -L ---"; cat /tmp/l.txt; echo "--- query-gpu ---"; cat /tmp/q.txt
+          echo "N2-T4BATT-ARGVDIFF-END"
+          sleep 260
+          echo "N2-T4BATT-SAMPLE2:05acdaa3-b8d7-4b43-92f4-88823fbdeaef"
+          date -u
+          nvidia-smi -L
+          nvidia-smi --query-gpu=uuid,name,memory.total,memory.used,driver_version --format=csv,noheader
+          ldconfig -p | grep -i libcuda || true
